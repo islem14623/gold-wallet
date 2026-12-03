@@ -2,7 +2,7 @@
 set -euo pipefail
 
 TAG=${1:?Usage: ./deploy.sh <commit-sha>}
-SERVER=ubuntu@10.97.0.18
+SERVER=ubuntu@10.97.0.236
 KEY=~/.ssh/gold-server
 
 scp -i "$KEY" docker-compose.prod.yml "$SERVER":~/gold-wallet/docker-compose.yml

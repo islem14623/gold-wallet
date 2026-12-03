@@ -1,0 +1,65 @@
+---
+- name: Set up Gold Wallet server
+  hosts: gold
+  become: true
+
+  tasks:
+    - name: Install Docker and Compose
+      ansible.builtin.apt:
+        name:
+          - docker.io
+          - docker-compose-v2
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Start Docker and enable it on boot
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Add ubuntu user to the docker group
+      ansible.builtin.user:
+        name: ubuntu
+        groups: docker
+        append: true
+
+    - name: Create the app folder
+      ansible.builtin.file:
+        path: /home/ubuntu/gold-wallet
+        state: directory
+        owner: ubuntu
+        group: ubuntu
+        mode: "0750"
+
+    - name: Allow SSH and HTTP
+      community.general.ufw:
+        rule: allow
+        port: "{{ item }}"
+        proto: tcp
+      loop:
+        - "22"
+        - "80"
+
+    - name: Enable firewall and deny other incoming traffic
+      community.general.ufw:
+        state: enabled
+        direction: incoming
+        default: deny
+
+    - name: Create the nginx folder
+      ansible.builtin.file:
+        path: /home/ubuntu/gold-wallet/nginx
+        state: directory
+        owner: ubuntu
+        group: ubuntu
+        mode: "0755"
+
+    - name: Copy the nginx config
+      ansible.builtin.copy:
+        src: ../nginx/nginx.conf
+        dest: /home/ubuntu/gold-wallet/nginx/nginx.conf
+        owner: ubuntu
+        group: ubuntu
+        mode: "0644"
